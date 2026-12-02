@@ -46,20 +46,24 @@ const canonica = new URL(pathname, Astro.site);
 			Tema ANTES de dibujar: si no, la página aparecería un instante en el tema
 			equivocado ("flash"). is:inline = Astro no lo procesa ni lo mueve: corre aquí, ya.
 		-->
+		<link id="favicon" rel="icon" type="image/svg+xml" href="/favicon-dark.svg" />
 		<script is:inline>
 			(() => {
+				// El favicon sigue al tema de la web (no al del sistema), también al cambiarlo con el botón
+				const raiz = document.documentElement;
+				const icono = document.getElementById("favicon");
+				new MutationObserver(() => (icono.href = `/favicon-${raiz.dataset.theme}.svg`)).observe(raiz, { attributeFilter: ["data-theme"] });
 				let elegido = null;
 				try {
 					elegido = localStorage.getItem("tema");
 				} catch {}
 				const sistema = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-				document.documentElement.dataset.theme = elegido === "light" || elegido === "dark" ? elegido : sistema;
+				raiz.dataset.theme = elegido === "light" || elegido === "dark" ? elegido : sistema;
 			})();
 		</script>
 		<!-- Carga la fuente de títulos. preload: el navegador la pide antes, sin "parpadeo" -->
 		<Font cssVariable="--font-outfit" preload />
 		<Font cssVariable="--font-dmserif" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="viewport" content="width=device-width" />
 		<title>{titulo}</title>
 		<meta name="description" content={descripcion} />
